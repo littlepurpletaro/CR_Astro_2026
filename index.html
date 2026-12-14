@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Astro Lab 64-Bit : ห้องจำลองดาราศาสตร์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- แถบควบคุมหลักด้านบน -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">ASTRO LAB 64-BIT</span>
+      </div>
+
+      <nav class="stage-nav" aria-label="เลือกด่านจำลอง">
+        <button class="nav-btn active" data-stage="stage1">1. ปริศนาเหมายัน</button>
+        <button class="nav-btn" data-stage="stage2">2. เจมินิดส์ 2 สถานี</button>
+        <button class="nav-btn" data-stage="stage3">3. ดวงจันทร์ &amp; ดาวเคราะห์</button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btnLedMode" class="led-btn" type="button" title="เพิ่มความสว่างและขยายฟอนต์สำหรับจอโปรเจกเตอร์ LED">
+          📺 โหมดจอ LED
+        </button>
+      </div>
+    </header>
+
+    <!-- พื้นที่แสดงผลของแต่ละโมดูล .js -->
+    <main id="stageMount" class="stage-mount"></main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

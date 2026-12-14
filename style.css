@@ -1,0 +1,581 @@
+:root {
+  --bg-deep: #060a14;
+  --bg-space: #0b1326;
+  --panel-bg: #0f172a;
+  --panel-soft: #131f38;
+  --border: #2a3a58;
+  --border-hi: #47628f;
+  --text-main: #f8fafc;
+  --text-dim: #94a3b8;
+  --sun: #fbbf24;
+  --sun-warm: #f97316;
+  --cyan: #38bdf8;
+  --emerald: #34d399;
+  --magenta: #e879f9;
+  --coral: #fb7185;
+  --radius: 12px;
+  --font-scale: 1;
+}
+
+/* โหมดโปรเจกเตอร์ LED : เพิ่มคอนทราสต์ ขยายตัวอักษร และความหนาขอบ */
+body.led-mode {
+  --bg-deep: #02040a;
+  --bg-space: #050a18;
+  --panel-bg: #0a1224;
+  --border: #4b6594;
+  --text-main: #ffffff;
+  --text-dim: #cbd5e1;
+  --font-scale: 1.12;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 10%, #111d3a 0%, var(--bg-deep) 70%);
+  color: var(--text-main);
+  font-family: 'Sarabun', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  font-size: calc(14px * var(--font-scale));
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+}
+
+/* ---------- แถบด้านบน ---------- */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(10, 16, 32, 0.94);
+  border-bottom: 2px solid var(--border);
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--sun);
+  box-shadow: 0 0 10px var(--sun);
+  image-rendering: pixelated;
+}
+
+.stage-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.stage-nav::-webkit-scrollbar { display: none; }
+
+.nav-btn {
+  background: var(--panel-soft);
+  color: var(--text-dim);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.nav-btn:hover {
+  border-color: var(--cyan);
+  color: var(--text-main);
+}
+
+.nav-btn.active {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+  border-color: #7dd3fc;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+}
+
+.led-btn {
+  background: var(--panel-soft);
+  color: var(--sun);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+body.led-mode .led-btn {
+  background: var(--sun);
+  color: #090d1a;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
+}
+
+/* ---------- พื้นที่แสดงผลหลัก ---------- */
+.stage-mount {
+  flex: 1;
+  min-height: 0;
+  padding: 10px;
+  display: flex;
+}
+
+/* ---------- เลย์เอาต์ด่าน 1 (เหมายัน) ---------- */
+.s1-grid {
+  display: grid;
+  grid-template-columns: minmax(310px, 42%) 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.panel {
+  position: relative;
+  background: var(--panel-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.s1-orbit-panel { grid-column: 1; grid-row: 1; }
+.s1-ctrl-panel  { grid-column: 1; grid-row: 2; padding: 10px 12px; gap: 8px; }
+.s1-sphere-panel { grid-column: 2; grid-row: 1 / span 2; }
+
+.canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: radial-gradient(circle at 50% 45%, #0e1a34 0%, #050914 100%);
+}
+
+.sim-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.sim-canvas:active { cursor: grabbing; }
+
+/* แถบป้ายลอยบนแคนวาส */
+.hud-top, .hud-bottom {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+.hud-top { top: 8px; }
+.hud-bottom { bottom: 8px; }
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.badge {
+  background: rgba(9, 15, 30, 0.84);
+  border: 1px solid var(--border-hi);
+  color: var(--text-main);
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 0.86em;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
+.badge.sun { border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
+.badge.cyan { border-color: rgba(56, 189, 248, 0.65); color: #bae6fd; }
+.badge.dim { color: var(--text-dim); font-weight: 600; font-size: 0.78em; }
+
+.mini-btn {
+  background: rgba(15, 23, 42, 0.88);
+  color: var(--text-dim);
+  border: 1px solid var(--border-hi);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mini-btn:hover { color: #fff; border-color: var(--cyan); }
+.mini-btn.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--cyan);
+  color: #e0f2fe;
+}
+.mini-btn.clean-active {
+  background: rgba(52, 211, 153, 0.22);
+  border-color: var(--emerald);
+  color: #a7f3d0;
+}
+
+/* ---------- แผงควบคุมซ้ายล่าง ---------- */
+.ctrl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.season-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 800;
+  border: 1.5px solid var(--border-hi);
+  background: rgba(30, 41, 59, 0.8);
+}
+.season-pill.winter { border-color: #38bdf8; color: #7dd3fc; background: rgba(14, 165, 233, 0.16); }
+.season-pill.summer { border-color: #f97316; color: #fdba74; background: rgba(249, 115, 22, 0.18); }
+.season-pill.equinox { border-color: #34d399; color: #6ee7b7; background: rgba(16, 185, 129, 0.16); }
+
+.milestone-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.ms-btn {
+  background: var(--panel-soft);
+  color: var(--text-dim);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 4px;
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.2;
+}
+.ms-btn small { display: block; font-size: 0.82em; opacity: 0.78; font-weight: 600; }
+.ms-btn:hover { border-color: var(--cyan); color: #fff; }
+.ms-btn.active {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: var(--sun);
+  color: #fef3c7;
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.slider-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88em;
+  font-weight: 700;
+}
+
+.slider-val { color: var(--sun); font-variant-numeric: tabular-nums; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #1e293b;
+  outline: none;
+  border: 1px solid #334155;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--cyan);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+}
+
+/* แถบควบคุมเวลาในจอทรงกลมฟ้า */
+.sphere-footer {
+  background: rgba(11, 18, 36, 0.96);
+  border-top: 1.5px solid var(--border);
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.time-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.play-btn {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  color: #090d1a;
+  border: none;
+  border-radius: 7px;
+  padding: 4px 11px;
+  font: inherit;
+  font-size: 0.86em;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.time-readout {
+  min-width: 72px;
+  text-align: right;
+  font-weight: 800;
+  color: var(--sun);
+  font-variant-numeric: tabular-nums;
+}
+
+.toggle-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* ---------- หน้า Placeholder สำหรับด่าน 2 & 3 ---------- */
+.placeholder-card {
+  margin: auto;
+  max-width: 520px;
+  padding: 28px 24px;
+  text-align: center;
+  background: var(--panel-bg);
+  border: 2px solid var(--border-hi);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.placeholder-card h2 { color: var(--cyan); font-size: 1.35em; }
+.placeholder-card p { color: var(--text-dim); line-height: 1.6; }
+
+/* ---------- รองรับแท็บเล็ตแนวตั้ง & มือถือ ---------- */
+@media (max-width: 900px) {
+  .brand-title { display: none; }
+  .s1-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  .s1-orbit-panel  { grid-column: 1; grid-row: 1; }
+  .s1-sphere-panel { grid-column: 2; grid-row: 1; }
+  .s1-ctrl-panel   { grid-column: 1 / span 2; grid-row: 2; }
+}
+
+@media (max-width: 640px) {
+  html, body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+  .app-shell {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .stage-mount { padding: 8px; }
+  .s1-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 260px auto 410px;
+  }
+  .s1-orbit-panel  { grid-column: 1; grid-row: 1; }
+  .s1-ctrl-panel   { grid-column: 1; grid-row: 2; }
+  .s1-sphere-panel { grid-column: 1; grid-row: 3; }
+}
+
+/* ---------- เลย์เอาต์ด่าน 2 (เจมินิดส์ & 2 สถานี) ---------- */
+.s2-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.subtab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.subtab-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.subtab-btn {
+  background: var(--panel-soft);
+  color: var(--text-dim);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.subtab-btn:hover { border-color: var(--emerald); color: #fff; }
+.subtab-btn.active {
+  background: rgba(52, 211, 153, 0.2);
+  border-color: var(--emerald);
+  color: #a7f3d0;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.22);
+}
+
+.s2-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* แท็บย่อย 1: วงโคจร & จุดกระจาย */
+.s2-t1-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 46%) 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.s2-orbit-panel { grid-column: 1; grid-row: 1; }
+.s2-sky-panel   { grid-column: 2; grid-row: 1; }
+.s2-t1-ctrl     { grid-column: 1 / span 2; grid-row: 2; padding: 9px 12px; gap: 8px; }
+
+.s2-ctrl-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.s2-slider-box {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* แท็บย่อย 2: 2 สถานีหาความสูงมีโซสเฟียร์ */
+.s2-t2-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr auto;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.s2-cam-a   { grid-column: 1; grid-row: 1; border-color: rgba(56, 189, 248, 0.65); }
+.s2-cam-b   { grid-column: 1; grid-row: 2; border-color: rgba(251, 113, 133, 0.65); }
+.s2-atmo    { grid-column: 2; grid-row: 1; }
+.s2-map     { grid-column: 2; grid-row: 2; }
+.s2-t2-ctrl { grid-column: 1 / span 2; grid-row: 3; padding: 8px 12px; }
+
+.action-btn {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  color: #04130e;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 13px;
+  font: inherit;
+  font-size: 0.88em;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.action-btn:hover { filter: brightness(1.1); }
+.action-btn.amber {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: #140d02;
+}
+.action-btn.cyan {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #03111c;
+}
+
+.badge.coral { border-color: rgba(251, 113, 133, 0.7); color: #fecdd3; }
+.badge.emerald { border-color: rgba(52, 211, 153, 0.7); color: #a7f3d0; }
+
+@media (max-width: 900px) {
+  .s2-t1-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .s2-t1-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 270px 290px auto;
+  }
+  .s2-orbit-panel { grid-column: 1; grid-row: 1; }
+  .s2-sky-panel   { grid-column: 1; grid-row: 2; }
+  .s2-t1-ctrl     { grid-column: 1; grid-row: 3; }
+
+  .s2-t2-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 210px 210px 240px 210px auto;
+  }
+  .s2-cam-a   { grid-column: 1; grid-row: 1; }
+  .s2-cam-b   { grid-column: 1; grid-row: 2; }
+  .s2-atmo    { grid-column: 1; grid-row: 3; }
+  .s2-map     { grid-column: 1; grid-row: 4; }
+  .s2-t2-ctrl { grid-column: 1; grid-row: 5; }
+}
