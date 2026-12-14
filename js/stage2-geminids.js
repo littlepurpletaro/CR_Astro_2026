@@ -85,16 +85,16 @@ const SHOWERS = {
   },
 };
 
-// รหัสผ่าน 4 หลักสำหรับปลดล็อกแต่ละตา (รีเฟรชดาวตกทุก 5 วิ + จำกัดเส้นประ 3 ครั้ง)
+// รหัสผ่าน 4 หลักสำหรับปลดล็อกแต่ละตา
 const GAME_ROUNDS = {
   '1412': {
     code: '1412',
     title: 'ตาที่ 1 : อุ่นเครื่องสายลับ',
-    targetCatch: 2,     // ต้องจับตัวปลอมสะสมให้ครบ 2 ดวง
-    waveTotal: 4,       // ดาวตกต่อรอบ 5 วิ
-    waveImpostors: 1,   // ตัวปลอมต่อรอบ 5 วิ
-    waveSec: 8.0,
-    maxTraces: 3,       // ใช้เส้นประเช็กได้สูงสุด 3 เส้น
+    targetCatch: 2,
+    waveTotal: 4,
+    waveImpostors: 1,
+    waveSec: 10.0,
+    maxTraces: 3,
     showConstLines: true,
     showRadiantHint: true,
     minMissNorm: 0.17,
@@ -107,7 +107,7 @@ const GAME_ROUNDS = {
     targetCatch: 3,
     waveTotal: 5,
     waveImpostors: 1,
-    waveSec: 5.0,
+    waveSec: 8.5,
     maxTraces: 3,
     showConstLines: true,
     showRadiantHint: false,
@@ -121,7 +121,7 @@ const GAME_ROUNDS = {
     targetCatch: 3,
     waveTotal: 5,
     waveImpostors: 1,
-    waveSec: 3.0,
+    waveSec: 7.5,
     maxTraces: 3,
     showConstLines: false,
     showRadiantHint: false,
@@ -176,6 +176,9 @@ function ensureStage2Styles() {
       flex-wrap: wrap;
       gap: 8px;
       flex-shrink: 0;
+    }
+    .s2-wrap.focus-mobile .s2-topbar {
+      display: none;
     }
     .s2-tabgroup {
       display: flex;
@@ -251,6 +254,9 @@ function ensureStage2Styles() {
       border: 2px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
+    }
+    .s2-game-shell.hud-collapsed .hud-top {
+      display: none;
     }
     .s2-wave-track {
       width: 100%;
@@ -428,7 +434,8 @@ function ensureStage2Styles() {
       .s2-orbit-panel { grid-column: 1; grid-row: 1; }
       .s2-sky-panel   { grid-column: 1; grid-row: 2; }
       .s2-t1-ctrl     { grid-column: 1; grid-row: 3; }
-      .s2-game-shell  { min-height: 520px; }
+      .s2-game-shell  { min-height: 460px; }
+      .s2-game-shell .canvas-wrap { min-height: 340px; }
     }
   `;
   document.head.appendChild(style);
@@ -568,7 +575,6 @@ function distToSegment(px, py, x1, y1, x2, y2) {
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
-// สร้างชุดดาวตกสำหรับ 1 รอบ (5 วินาที) โดยไม่ให้ทับกันและแนวเส้นตรงเข้าจุดกระจายเป๊ะ
 function generateWaveMeteors(roundCfg) {
   const radU = SHOWERS.geminids.radiantUV.u;
   const radV = SHOWERS.geminids.radiantUV.v;
@@ -590,7 +596,6 @@ function generateWaveMeteors(roundCfg) {
 
   const numTrue = roundCfg.waveTotal - roundCfg.waveImpostors;
 
-  // ดาวตกเจมินิดส์ตัวจริง: จุด tail และ head อยู่บนรังสีเดียวกันที่ออกจาก (radU, radV) เป๊ะ
   for (let i = 0; i < numTrue; i++) {
     const ang = pickSeparatedAngle();
     const ux = Math.cos(ang);
@@ -598,12 +603,11 @@ function generateWaveMeteors(roundCfg) {
     const dist = 0.14 + Math.random() * 0.16;
     const len = 0.10 + Math.random() * 0.05;
 
-    // ไม่ clamp แยกแกน x, y เพราะจะทำให้มุมเบี้ยว — ลดความยาวแทนถ้าใกล้ขอบจอ
     let maxK = dist + len;
     if (ux > 0) maxK = Math.min(maxK, (0.94 - radU) / ux);
     if (ux < 0) maxK = Math.min(maxK, (0.06 - radU) / ux);
     if (uy > 0) maxK = Math.min(maxK, (0.86 - radV) / uy);
-    if (uy < 0) maxK = Math.min(maxK, (0.10 - radV) / uy);
+    if (uy < 0) maxK = Math.min(maxK, (0.12 - radV) / uy);
     const safeHeadDist = Math.max(0.18, maxK);
     const safeTailDist = Math.max(0.08, safeHeadDist - len);
 
@@ -620,12 +624,11 @@ function generateWaveMeteors(roundCfg) {
     });
   }
 
-  // ดาวตกตัวปลอม (Impostors): แนวเส้นย้อนเฉียดหนีจุดกระจายชัดเจน
   for (let i = 0; i < roundCfg.waveImpostors; i++) {
     const ang = pickSeparatedAngle();
     const dist = 0.17 + Math.random() * 0.18;
     const midU = Math.max(0.16, Math.min(0.84, radU + Math.cos(ang) * dist));
-    const midV = Math.max(0.16, Math.min(0.78, radV + Math.sin(ang) * dist));
+    const midV = Math.max(0.18, Math.min(0.78, radV + Math.sin(ang) * dist));
 
     const missDist = roundCfg.minMissNorm + Math.random() * (roundCfg.maxMissNorm - roundCfg.minMissNorm);
     const side = Math.random() < 0.5 ? 1 : -1;
@@ -688,7 +691,7 @@ export function mount(container, ctx) {
     gameMeteors: [],
     selectedId: null,
     startTimeMs: 0,
-    waveTimerSec: 5.0,
+    waveTimerSec: 10.0,
     caughtTotal: 0,
     tracesLeft: 3,
     penaltySec: 0,
@@ -698,6 +701,8 @@ export function mount(container, ctx) {
     finishClockStr: '',
     floatFeedback: null,
     victoryMeteors: [],
+    hudCollapsed: false,
+    focusMobile: false,
   };
 
   const sunSprite = createSunSprite(34);
@@ -773,7 +778,7 @@ export function mount(container, ctx) {
     clearLocalCleanups();
 
     container.innerHTML = `
-      <div class="s2-wrap">
+      <div class="s2-wrap ${state.focusMobile ? 'focus-mobile' : ''}">
         <div class="s2-topbar">
           <div class="s2-tabgroup">
             <button class="s2-tabbtn ${state.mode === 'teach' ? 'active' : ''}" data-mode="teach" type="button">
@@ -793,6 +798,7 @@ export function mount(container, ctx) {
       addEv(btn, 'click', () => {
         if (state.mode === btn.dataset.mode) return;
         state.mode = btn.dataset.mode;
+        if (state.mode === 'teach') state.focusMobile = false;
         renderLayout();
       });
     });
@@ -1282,7 +1288,7 @@ export function mount(container, ctx) {
     }
   }
 
-  // ===================== MODE 2: GAME (5-SEC WAVE + 3 TRACES) =====================
+  // ===================== MODE 2: GAME =====================
   let gDom = null;
 
   function spawnNextWave() {
@@ -1311,12 +1317,14 @@ export function mount(container, ctx) {
   function setupGameMode() {
     clearLocalCleanups();
     const body = container.querySelector('#s2Body');
+    const wrapEl = container.querySelector('.s2-wrap');
     const statusPill = container.querySelector('#s2StatusPill');
 
     container.querySelectorAll('.s2-tabbtn').forEach((btn) => {
       addEv(btn, 'click', () => {
         if (state.mode === btn.dataset.mode) return;
         state.mode = btn.dataset.mode;
+        if (state.mode === 'teach') state.focusMobile = false;
         renderLayout();
       });
     });
@@ -1332,7 +1340,7 @@ export function mount(container, ctx) {
             <h2>🕵️ สายลับจับแกะ : เจมินิดส์</h2>
             <p>
               ป้อนรหัส <strong>4 หลัก</strong> ที่คุณครูแจ้งหน้าห้อง<br />
-              • ดาวตกจะเปลี่ยนชุดใหม่ทุก <strong>5 วินาที</strong><br />
+              • ดาวตกจะเปลี่ยนชุดใหม่ทุก <strong>7–10 วินาที</strong><br />
               • ใช้เส้นประเช็กได้จำกัด <strong>3 ครั้ง</strong> ต่อตา!
             </p>
             <div class="s2-code-display">
@@ -1411,27 +1419,31 @@ export function mount(container, ctx) {
     statusPill.className = 'badge coral';
 
     body.innerHTML = `
-      <div class="s2-game-shell">
+      <div class="s2-game-shell ${state.hudCollapsed ? 'hud-collapsed' : ''}" id="s2GameShell">
         <div class="s2-wave-track"><div id="s2WaveFill" class="s2-wave-fill"></div></div>
         <div class="canvas-wrap">
           <canvas id="s2GameCanvas" class="sim-canvas"></canvas>
           <div class="hud-top">
             <div class="hud-group">
-              <span id="s2CaughtBadge" class="badge emerald">จับตัวปลอมแล้ว: 0 / ${rc.targetCatch}</span>
-              <span id="s2TraceBadge" class="badge sun">📏 เส้นประเหลือ: ${state.tracesLeft}/${rc.maxTraces}</span>
+              <span id="s2CaughtBadge" class="badge emerald">จับแล้ว: 0/${rc.targetCatch}</span>
+              <span id="s2TraceBadge" class="badge sun">📏 เส้น: ${state.tracesLeft}/${rc.maxTraces}</span>
             </div>
             <div class="hud-group">
-              <span id="s2WaveBadge" class="badge coral" style="font-variant-numeric:tabular-nums;">⚡ เปลี่ยนชุดใน 5.0 วิ</span>
-              <span id="s2TimerBadge" class="badge cyan" style="font-variant-numeric:tabular-nums;">⏱️ 0.00 วิ</span>
-              <button id="s2ChangeCodeBtn" class="mini-btn" type="button">🔐 เปลี่ยนรหัส</button>
+              <span id="s2WaveBadge" class="badge coral" style="font-variant-numeric:tabular-nums;">⚡ ${rc.waveSec.toFixed(1)}s</span>
+              <span id="s2TimerBadge" class="badge cyan" style="font-variant-numeric:tabular-nums;">⏱️ 0.00s</span>
+              <button id="s2ToggleHudBtn" class="mini-btn" type="button">${state.hudCollapsed ? '👁️ แสดงป้าย' : '👁️ ซ่อนป้าย'}</button>
+              <button id="s2ChangeCodeBtn" class="mini-btn" type="button">🔐 รหัส</button>
             </div>
           </div>
         </div>
 
         <div class="s2-game-footer">
-          <span id="s2HintText" class="badge dim">👆 แตะดาวตกที่สงสัย (ใช้เส้นประได้ 3 ครั้ง) แล้วกดจับให้ทันใน 5 วิ!</span>
+          <span id="s2HintText" class="badge dim">👆 แตะดาวตกที่สงสัย แล้วกดจับตัวปลอม!</span>
           <div class="hud-group">
-            ${rc.practice ? '<button id="s2PracticeReset" class="mini-btn" type="button">🎲 เริ่มซ้อมใหม่</button>' : ''}
+            <button id="s2FocusMobileBtn" class="mini-btn ${state.focusMobile ? 'active' : ''}" type="button">
+              ${state.focusMobile ? '↙ ออกโหมดเต็มจอ' : '📱 ขยายเต็มจอเกม'}
+            </button>
+            ${rc.practice ? '<button id="s2PracticeReset" class="mini-btn" type="button">🎲 ซ้อมใหม่</button>' : ''}
             <button id="s2CatchBtn" class="s2-catch-btn" type="button" disabled>🚨 จับตัวปลอม!</button>
           </div>
         </div>
@@ -1441,6 +1453,7 @@ export function mount(container, ctx) {
     `;
 
     gDom = {
+      shell: body.querySelector('#s2GameShell'),
       canvas: body.querySelector('#s2GameCanvas'),
       waveFill: body.querySelector('#s2WaveFill'),
       caughtBadge: body.querySelector('#s2CaughtBadge'),
@@ -1458,9 +1471,24 @@ export function mount(container, ctx) {
     ro.observe(gDom.canvas);
     cleanupFns.push(() => ro.disconnect());
 
+    addEv(body.querySelector('#s2ToggleHudBtn'), 'click', (e) => {
+      state.hudCollapsed = !state.hudCollapsed;
+      gDom.shell.classList.toggle('hud-collapsed', state.hudCollapsed);
+      e.currentTarget.textContent = state.hudCollapsed ? '👁️ แสดงป้าย' : '👁️ ซ่อนป้าย';
+      resizeCanvas(gDom.canvas);
+    });
+
+    addEv(body.querySelector('#s2FocusMobileBtn'), 'click', (e) => {
+      state.focusMobile = !state.focusMobile;
+      if (wrapEl) wrapEl.classList.toggle('focus-mobile', state.focusMobile);
+      e.currentTarget.classList.toggle('active', state.focusMobile);
+      e.currentTarget.textContent = state.focusMobile ? '↙ ออกโหมดเต็มจอ' : '📱 ขยายเต็มจอเกม';
+      resizeCanvas(gDom.canvas);
+    });
+
     function syncGameUI() {
-      gDom.caughtBadge.textContent = `จับตัวปลอมแล้ว: ${state.caughtTotal} / ${rc.targetCatch}`;
-      gDom.traceBadge.textContent = `📏 เส้นประเหลือ: ${state.tracesLeft}/${rc.maxTraces}`;
+      gDom.caughtBadge.textContent = `จับแล้ว: ${state.caughtTotal}/${rc.targetCatch}`;
+      gDom.traceBadge.textContent = `📏 เส้น: ${state.tracesLeft}/${rc.maxTraces}`;
       gDom.traceBadge.className = state.tracesLeft > 0 ? 'badge sun' : 'badge coral';
 
       const sel = state.gameMeteors.find((m) => m.id === state.selectedId);
@@ -1468,12 +1496,12 @@ export function mount(container, ctx) {
         gDom.catchBtn.disabled = true;
         if (!state.finished) {
           gDom.hintText.textContent = state.tracesLeft > 0
-            ? '👆 แตะดาวตกเพื่อส่องเส้นประ (หรือเล็งด้วยตาเปล่า) แล้วกดจับตัวปลอม!'
-            : '👀 โควต้าเส้นประหมดแล้ว! ใช้สายตาเล็งแล้วแตะดาวตกเพื่อกดจับตัวปลอม';
+            ? '👆 แตะดาวตกเพื่อส่องเส้นประ แล้วกดจับตัวปลอม!'
+            : '👀 เส้นประครบ 3 เส้นแล้ว! เล็งด้วยสายตาแล้วกดจับได้เลย';
         }
       } else {
         gDom.catchBtn.disabled = false;
-        gDom.hintText.textContent = `เลือกดาวตก #${sel.id} อยู่ — ถ้ามั่นใจว่าไม่ใช่เจมินิดส์ กดจับเลย!`;
+        gDom.hintText.textContent = `เลือก #${sel.id} อยู่ — ไม่ได้ชี้ไปกลุ่มดาวคนคู่ กดจับเลย!`;
       }
     }
 
@@ -1504,6 +1532,7 @@ export function mount(container, ctx) {
       const btnNext = gDom.victorySlot.querySelector('#s2WinNext');
       if (btnNext) {
         addEv(btnNext, 'click', () => {
+          state.focusMobile = false;
           state.activeRound = null;
           state.passInput = '';
           setupGameMode();
@@ -1516,6 +1545,7 @@ export function mount(container, ctx) {
     }
 
     addEv(body.querySelector('#s2ChangeCodeBtn'), 'click', () => {
+      state.focusMobile = false;
       state.activeRound = null;
       state.passInput = '';
       setupGameMode();
@@ -1549,7 +1579,7 @@ export function mount(container, ctx) {
           });
           showVictoryCard();
         } else {
-          state.floatFeedback = { text: `🚨 จับตัวปลอมสำเร็จ! (${state.caughtTotal}/${rc.targetCatch}) ชุดใหม่มาแล้ว!`, color: '#34d399', bornAt: performance.now() };
+          state.floatFeedback = { text: `🚨 จับสำเร็จ! (${state.caughtTotal}/${rc.targetCatch}) ชุดใหม่มาแล้ว!`, color: '#34d399', bornAt: performance.now() };
           spawnNextWave();
         }
       } else {
@@ -1563,7 +1593,6 @@ export function mount(container, ctx) {
       syncGameUI();
     });
 
-    // แตะเลือกดาวตก (ใช้โควต้าเส้นประ 1 ครั้งต่อดวงที่ส่องใหม่)
     addEv(gDom.canvas, 'pointerdown', (e) => {
       if (state.finished) return;
       const rect = gDom.canvas.getBoundingClientRect();
@@ -1571,7 +1600,7 @@ export function mount(container, ctx) {
       const py = e.clientY - rect.top;
 
       let best = null;
-      let bestDist = 42;
+      let bestDist = 46;
       for (const m of state.gameMeteors) {
         if (m.status !== 'active') continue;
         const d = distToSegment(px, py, m.tailU * rect.width, m.tailV * rect.height, m.headU * rect.width, m.headV * rect.height);
@@ -1589,7 +1618,7 @@ export function mount(container, ctx) {
             best.traceLen = 1;
             state.tracesLeft -= 1;
           } else {
-            state.floatFeedback = { text: '📏 โควต้าเส้นประครบ 3 เส้นแล้ว! เล็งด้วยสายตาได้เลย', color: '#fbbf24', bornAt: performance.now() };
+            state.floatFeedback = { text: '📏 เส้นประครบ 3 เส้นแล้ว! เล็งด้วยสายตาได้เลย', color: '#fbbf24', bornAt: performance.now() };
           }
         }
         syncGameUI();
@@ -1606,16 +1635,15 @@ export function mount(container, ctx) {
 
     if (!state.finished) {
       const elapsed = (performance.now() - state.startTimeMs) / 1000 + state.penaltySec;
-      gDom.timerBadge.textContent = `⏱️ ${elapsed.toFixed(2)} วิ`;
+      gDom.timerBadge.textContent = `⏱️ ${elapsed.toFixed(2)}s`;
 
-      // นับถอยหลัง 5 วินาที รีเฟรชชุดดาวตกใหม่
       state.waveTimerSec -= dt;
       if (state.waveTimerSec <= 0) {
         spawnNextWave();
-        state.floatFeedback = { text: '⚡ หมดเวลา 5 วิ! ดาวตกชุดใหม่พุ่งมาแล้ว', color: '#38bdf8', bornAt: performance.now() };
+        state.floatFeedback = { text: '⚡ หมดเวลา! ดาวตกชุดใหม่พุ่งมาแล้ว', color: '#38bdf8', bornAt: performance.now() };
         if (gDom.syncGameUI) gDom.syncGameUI();
       }
-      gDom.waveBadge.textContent = `⚡ เปลี่ยนชุดใน ${Math.max(0, state.waveTimerSec).toFixed(1)} วิ`;
+      gDom.waveBadge.textContent = `⚡ ${Math.max(0, state.waveTimerSec).toFixed(1)}s`;
       gDom.waveFill.style.width = `${Math.max(0, (state.waveTimerSec / rc.waveSec) * 100)}%`;
     } else if (gDom.trophyCanvas) {
       drawAnimatedTrophy(gDom.trophyCanvas, t);
@@ -1686,12 +1714,10 @@ export function mount(container, ctx) {
       g.fillStyle = state.finished ? '#6ee7b7' : 'rgba(110, 231, 183, 0.85)';
       g.font = `800 ${Math.round(11 * ledBoost)}px Sarabun, sans-serif`;
       g.textAlign = 'center';
-      // วางป้ายใต้จุดกระจายเพื่อไม่ให้ทับชื่อดาวแคสเตอร์
       g.fillText('จุดกระจายเจมินิดส์', radX, radY + 26);
       g.restore();
     }
 
-    // ความจางช่วง 1 วินาทีสุดท้ายก่อนเปลี่ยนชุด
     const fadeAlpha = !state.finished && state.waveTimerSec < 0.8
       ? Math.max(0.25, state.waveTimerSec / 0.8)
       : 1;
@@ -1703,7 +1729,6 @@ export function mount(container, ctx) {
       const hx = m.headU * w, hy = m.headV * h;
       const isSelected = m.id === state.selectedId;
 
-      // คำนวณเวกเตอร์ทิศทางในพิกัดพิกเซลจริง (hx - tx, hy - ty) เพื่อให้เส้นประตรงแนวหาง 100%
       const dxPx = hx - tx;
       const dyPx = hy - ty;
       const lenPxMag = Math.hypot(dxPx, dyPx) || 1;
@@ -1713,7 +1738,6 @@ export function mount(container, ctx) {
       g.save();
       g.globalAlpha = fadeAlpha;
 
-      // 1. เส้นประย้อนรอย (ตรงแนวหางดาวตกเป๊ะทุกสัดส่วนหน้าจอ)
       if (m.traceLen > 0) {
         const bx = tx - uxPx * maxTracePx * m.traceLen;
         const by = ty - uyPx * maxTracePx * m.traceLen;
@@ -1732,7 +1756,6 @@ export function mount(container, ctx) {
         g.restore();
       }
 
-      // 2. ตัวเส้นดาวตก + หัวลูกศร
       const mainColor =
         m.status === 'caught' ? '#fb7185' :
         m.status === 'verified-true' ? '#34d399' :
